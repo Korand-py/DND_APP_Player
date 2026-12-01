@@ -1,6 +1,6 @@
 import 'package:dice_roller/screens/dice_screen.dart';
 import 'package:dice_roller/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> pumpScreen(WidgetTester tester, Widget screen, Size size) async {

@@ -13,6 +13,10 @@ dependencies:
 
   cupertino_icons: ^1.0.8
 
+  # Flutter 3.47+ вынес Material в отдельный пакет: package:flutter/material.dart
+  # deprecated, импорты во всём проекте идут отсюда.
+  material_ui: ^1.11.1
+
   widgetbook: ^3.25.0
   widgetbook_annotation: ^3.11.0
   drift: ^2.35.4
@@ -27,6 +31,7 @@ dev_dependencies:
   widgetbook_generator: ^3.24.0
   build_runner: ^2.16.1
   drift_dev: ^2.35.3
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
 
@@ -38,3 +43,24 @@ flutter:
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf
+
+flutter_launcher_icons:
+  image_path: assets/images/d20_icon.png
+  android: true
+  min_sdk_android: 21
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: assets/images/d20_icon.png
+  adaptive_icon_foreground_inset: 16
+  adaptive_icon_monochrome: tool/app_icon_monochrome.png
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#000000"
+  web:
+    generate: true
+    background_color: "#000000"
+    theme_color: "#000000"
+  windows:
+    generate: true
+    icon_size: 256
+  macos:
+    generate: true

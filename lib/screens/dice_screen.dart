@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../features/character/domain/character_rules.dart';
 import '../theme/app_colors.dart';
@@ -110,7 +110,9 @@ class _DiceScreenState extends State<DiceScreen> {
   }
 
   String _buildBreakdown(List<int> rolls, int total) {
-    final String dicePart = rolls.length > 1 ? '${rolls.join(' + ')} = $total' : '$total';
+    final String dicePart = rolls.length > 1
+        ? '${rolls.join(' + ')} = $total'
+        : '$total';
     if (_modifier == 0) return rolls.length > 1 ? dicePart : '';
     return '$dicePart ${CharacterRules.signed(_modifier)} = ${total + _modifier}';
   }
@@ -214,8 +216,9 @@ class _TopBar extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.labelSmall.copyWith(
-              color:
-                  rollLabel == null ? AppColors.textSecondary : AppColors.accent,
+              color: rollLabel == null
+                  ? AppColors.textSecondary
+                  : AppColors.accent,
               letterSpacing: rollLabel == null ? 2 : 0.6,
             ),
           ),

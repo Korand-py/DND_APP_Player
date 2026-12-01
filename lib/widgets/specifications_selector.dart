@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../features/character/domain/ability.dart';
 import '../features/character/domain/character.dart';
@@ -97,7 +97,9 @@ class _AbilityChip extends StatelessWidget {
                 Text(
                   '$score  $signed',
                   style: AppTypography.labelLarge.copyWith(
-                    color: selected ? AppColors.textPrimary : AppColors.textSecondary,
+                    color: selected
+                        ? AppColors.textPrimary
+                        : AppColors.textSecondary,
                   ),
                 ),
               ],

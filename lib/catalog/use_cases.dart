@@ -16,7 +16,7 @@ import 'package:dice_roller/widgets/dice_shape.dart';
 import 'package:dice_roller/widgets/modifier_card.dart';
 import 'package:dice_roller/widgets/roll_button.dart';
 import 'package:dice_roller/widgets/section_label.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 

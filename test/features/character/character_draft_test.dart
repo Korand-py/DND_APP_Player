@@ -76,6 +76,16 @@ void main() {
       expect(draft.isComplete, isTrue);
     });
 
+    test('предыстория попадает в сохранённого персонажа', () {
+      final CharacterDraft draft = _draft(
+        name: 'Эйра',
+        dndClass: DndClass.fighter,
+        race: Races.human,
+      ).copyWith(backstory: '  Пришла из старого леса.  ');
+
+      expect(draft.toCharacter()?.backstory, 'Пришла из старого леса.');
+    });
+
     test('подкласс не обязателен, но попадает в персонажа', () {
       final CharacterDraft without = _draft(
         name: 'Айвен',
@@ -86,7 +96,7 @@ void main() {
       expect(without.toCharacter()?.subclass, isNull);
 
       final CharacterDraft withSubclass = without.copyWith(
-        subclass: DndClass.fighter.subclasses.first,
+        subclass: DndClass.fighter.subclassById('champion'),
       );
       expect(withSubclass.toCharacter()?.subclass?.id, 'champion');
       expect(withSubclass.toCharacter()?.classLabel, 'Воин (Чемпион)');
@@ -142,19 +152,22 @@ void main() {
       addTearDown(container.dispose);
 
       final CharacterDraftNotifier notifier = container.read(
-        characterDraftProvider.notifier,
+        characterDraftProvider(null).notifier,
       );
 
       notifier.selectRace(Races.halfElf);
       notifier.toggleFlexible(Ability.charisma);
-      expect(container.read(characterDraftProvider).flexibleAbilities, isEmpty);
+      expect(
+        container.read(characterDraftProvider(null)).flexibleAbilities,
+        isEmpty,
+      );
 
       notifier.toggleFlexible(Ability.strength);
       notifier.toggleFlexible(Ability.wisdom);
       notifier.toggleFlexible(Ability.dexterity);
 
       expect(
-        container.read(characterDraftProvider).flexibleAbilities,
+        container.read(characterDraftProvider(null)).flexibleAbilities,
         <Ability>{Ability.strength, Ability.wisdom},
       );
     });
@@ -164,15 +177,18 @@ void main() {
       addTearDown(container.dispose);
 
       final CharacterDraftNotifier notifier = container.read(
-        characterDraftProvider.notifier,
+        characterDraftProvider(null).notifier,
       );
 
       notifier.selectClass(DndClass.fighter);
-      notifier.selectSubclass(DndClass.fighter.subclasses.first);
-      expect(container.read(characterDraftProvider).subclass?.id, 'champion');
+      notifier.selectSubclass(DndClass.fighter.subclassById('champion')!);
+      expect(
+        container.read(characterDraftProvider(null)).subclass?.id,
+        'champion',
+      );
 
       notifier.selectClass(DndClass.rogue);
-      expect(container.read(characterDraftProvider).subclass, isNull);
+      expect(container.read(characterDraftProvider(null)).subclass, isNull);
     });
 
     test('смена расы сбрасывает подрасу и плавающие бонусы', () {
@@ -180,14 +196,14 @@ void main() {
       addTearDown(container.dispose);
 
       final CharacterDraftNotifier notifier = container.read(
-        characterDraftProvider.notifier,
+        characterDraftProvider(null).notifier,
       );
 
       notifier.selectRace(Races.halfElf);
       notifier.toggleFlexible(Ability.strength);
       notifier.selectRace(Races.dwarf);
 
-      final CharacterDraft draft = container.read(characterDraftProvider);
+      final CharacterDraft draft = container.read(characterDraftProvider(null));
       expect(draft.subrace, isNull);
       expect(draft.flexibleAbilities, isEmpty);
       expect(draft.race, Races.dwarf);

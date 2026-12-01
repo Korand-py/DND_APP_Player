@@ -2,7 +2,7 @@ import 'package:dice_roller/data/dice_types.dart';
 import 'package:dice_roller/lab/result_card.dart';
 import 'package:dice_roller/lab/result_hero.dart';
 import 'package:dice_roller/theme/app_spacing.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 

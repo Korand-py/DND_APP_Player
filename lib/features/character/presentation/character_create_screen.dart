@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../theme/app_colors.dart';
@@ -9,15 +9,22 @@ import '../../../widgets/section_label.dart';
 import '../domain/ability.dart';
 import '../domain/ability_roller.dart';
 import '../domain/ability_scores.dart';
+import '../domain/character.dart';
 import '../domain/character_rules.dart';
+import '../domain/content_catalog.dart';
 import '../domain/dnd_class.dart';
 import '../domain/race.dart';
 import 'character_draft.dart';
+import 'character_providers.dart';
 import 'widgets/ability_roll_tile.dart';
+import 'widgets/custom_content_sheet.dart';
 
 /// Создание персонажа: имя, класс, раса, подраса и броски 4d6.
 class CharacterCreateScreen extends ConsumerStatefulWidget {
-  const CharacterCreateScreen({super.key});
+  const CharacterCreateScreen({super.key, this.character});
+
+  /// Не `null` — экран работает как редактор уже сохранённого персонажа.
+  final Character? character;
 
   @override
   ConsumerState<CharacterCreateScreen> createState() =>
@@ -26,29 +33,73 @@ class CharacterCreateScreen extends ConsumerStatefulWidget {
 
 class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
   final TextEditingController _name = TextEditingController();
+  final TextEditingController _backstory = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final Character? source = widget.character;
+    if (source != null) {
+      _name.text = source.name;
+      _backstory.text = source.backstory;
+    }
+  }
 
   @override
   void dispose() {
     _name.dispose();
+    _backstory.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
-    final int? id = await ref.read(characterDraftProvider.notifier).save();
+    final int? id = await ref
+        .read(characterDraftProvider(widget.character).notifier)
+        .save();
     if (id == null || !mounted) return;
 
     Navigator.of(context).pop();
   }
 
+  Future<void> _addClass(CharacterDraftNotifier notifier) async {
+    final DndClass? created = await showCustomClassSheet(context);
+    if (created == null || !mounted) return;
+    notifier.selectClass(created);
+  }
+
+  Future<void> _addRace(CharacterDraftNotifier notifier) async {
+    final Race? created = await showCustomRaceSheet(context);
+    if (created == null || !mounted) return;
+    notifier.selectRace(created);
+  }
+
+  Future<void> _addSubclass(
+    CharacterDraftNotifier notifier,
+    DndClass selected,
+  ) async {
+    final ({DndClass dndClass, Subclass subclass})? added =
+        await showCustomSubclassSheet(context, classId: selected.id);
+    if (added == null || !mounted) return;
+    notifier.selectClassWithSubclass(added.dndClass, added.subclass);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final CharacterDraft draft = ref.watch(characterDraftProvider);
-    final CharacterDraftNotifier notifier = ref.read(
-      characterDraftProvider.notifier,
+    final CharacterDraft draft = ref.watch(
+      characterDraftProvider(widget.character),
     );
+    final CharacterDraftNotifier notifier = ref.read(
+      characterDraftProvider(widget.character).notifier,
+    );
+    final contentCatalog = ref.watch(contentCatalogProvider);
+    final catalog = contentCatalog.value ?? kBuiltInCatalog;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Новый персонаж')),
+      appBar: AppBar(
+        title: Text(
+          widget.character == null ? 'Новый персонаж' : 'Правка персонажа',
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -68,22 +119,40 @@ class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
             onChanged: notifier.setName,
           ),
           const SizedBox(height: AppSpacing.xl),
+          const SectionLabel('Предыстория'),
+          TextField(
+            controller: _backstory,
+            minLines: 3,
+            maxLines: 6,
+            maxLength: 1000,
+            textCapitalization: TextCapitalization.sentences,
+            cursorColor: AppColors.accent,
+            style: AppTypography.bodyLarge,
+            decoration: const InputDecoration(
+              hintText: 'Откуда герой, что его привело к приключениям',
+              alignLabelWithHint: true,
+            ),
+            onChanged: notifier.setBackstory,
+          ),
+          const SizedBox(height: AppSpacing.xl),
           const SectionLabel('Класс'),
           ChoiceChipWrap<DndClass>(
-            values: DndClass.values,
+            values: catalog.classes,
             selected: draft.dndClass,
             labelOf: (DndClass value) => value.label,
             onSelected: notifier.selectClass,
           ),
-          ..._subclassSection(draft, notifier),
+          _addButton('Свой класс', () => _addClass(notifier)),
+          ..._subclassSection(draft, notifier, catalog),
           const SizedBox(height: AppSpacing.xl),
           const SectionLabel('Раса'),
           ChoiceChipWrap<Race>(
-            values: Races.all,
+            values: catalog.races,
             selected: draft.race,
             labelOf: (Race value) => value.label,
             onSelected: notifier.selectRace,
           ),
+          _addButton('Своя раса', () => _addRace(notifier)),
           ..._subraceSection(draft, notifier),
           ..._flexibleSection(draft, notifier),
           const SizedBox(height: AppSpacing.xl),
@@ -94,7 +163,11 @@ class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
               child: const Text('Перебросить'),
             ),
           ),
-          _AbilityGrid(rolls: draft.rolls, scores: draft.scores),
+          _AbilityGrid(
+            rolls: draft.rolls,
+            scores: draft.scores,
+            showDice: widget.character == null,
+          ),
           const SizedBox(height: AppSpacing.xl),
           _SummaryCard(draft: draft),
         ],
@@ -103,26 +176,43 @@ class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
     );
   }
 
-  /// Подкласс необязателен: в 5.1 он приходит на 3 уровне. Секция появляется
-  /// только у классов, где он описан в справочнике.
+  /// Однотипная ссылка «добавить своё» под каждым справочником.
+  Widget _addButton(String label, Future<void> Function() onPressed) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: onPressed,
+        icon: const Icon(Icons.add_rounded),
+        label: Text(label),
+      ),
+    );
+  }
+
+  /// Подкласс необязателен: в 5.1 он приходит на 3 уровне. Кнопка «свой»
+  /// появляется сразу после выбора класса — даже если встроенных подклассов нет.
   List<Widget> _subclassSection(
     CharacterDraft draft,
     CharacterDraftNotifier notifier,
+    ContentCatalog catalog,
   ) {
     final DndClass? selected = draft.dndClass;
-    if (selected == null || !selected.hasSubclasses) {
-      return const <Widget>[];
-    }
+    if (selected == null) return const <Widget>[];
+
+    // Свой подкласс мог появиться после того, как черновик уже выбрал класс:
+    // берём свежий экземпляр из каталога, а не старый снимок из черновика.
+    final DndClass current = catalog.classByIdOrNull(selected.id) ?? selected;
 
     return <Widget>[
       const SizedBox(height: AppSpacing.lg),
       const SectionLabel('Подкласс'),
-      ChoiceChipWrap<Subclass>(
-        values: selected.subclasses,
-        selected: draft.subclass,
-        labelOf: (Subclass value) => value.label,
-        onSelected: notifier.selectSubclass,
-      ),
+      if (current.hasSubclasses)
+        ChoiceChipWrap<Subclass>(
+          values: current.subclasses,
+          selected: draft.subclass,
+          labelOf: (Subclass value) => value.label,
+          onSelected: notifier.selectSubclass,
+        ),
+      _addButton('Свой подкласс', () => _addSubclass(notifier, current)),
     ];
   }
 
@@ -178,10 +268,15 @@ class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
 
 /// Сетка 2×3: шесть характеристик делятся ровно на две колонки.
 class _AbilityGrid extends StatelessWidget {
-  const _AbilityGrid({required this.rolls, required this.scores});
+  const _AbilityGrid({
+    required this.rolls,
+    required this.scores,
+    required this.showDice,
+  });
 
   final AbilityRolls rolls;
   final AbilityScores scores;
+  final bool showDice;
 
   @override
   Widget build(BuildContext context) {
@@ -202,6 +297,7 @@ class _AbilityGrid extends StatelessWidget {
                   ability: left,
                   roll: rolls[left],
                   modifier: scores.modifier(left),
+                  showDice: showDice,
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
@@ -210,6 +306,7 @@ class _AbilityGrid extends StatelessWidget {
                   ability: right,
                   roll: rolls[right],
                   modifier: scores.modifier(right),
+                  showDice: showDice,
                 ),
               ),
             ],
@@ -247,7 +344,7 @@ class _SummaryCard extends StatelessWidget {
           _Metric(
             label: 'МАСТЕРСТВО',
             value: CharacterRules.signed(
-              CharacterRules.proficiencyBonus(CharacterDraft.startLevel),
+              CharacterRules.proficiencyBonus(draft.level),
             ),
           ),
         ],

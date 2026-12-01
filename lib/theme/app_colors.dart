@@ -1,46 +1,54 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Палитра проекта: Premium Dark / AMOLED Luxe.
+/// Палитра проекта: Total Black / Violet Luxe.
 ///
 /// Единственный источник цветов. Хардкод `Color(0x...)` в виджетах запрещён.
+/// Фон остаётся чистым чёрным; фиолетовый появляется только на поверхностях,
+/// акценте и линиях — Large-area glow и градиенты запрещены.
 abstract final class AppColors {
   // --- База ---
   /// Фон приложения. Чистый чёрный, без градиентов.
   static const Color void0 = Color(0xFF000000);
 
-  /// Карточки, элементы списка.
-  static const Color surface1 = Color(0xFF09090B);
+  /// Карточки, элементы списка. Почти чёрный с холодным фиолетовым подтоном.
+  static const Color surface1 = Color(0xFF0C0A14);
 
   /// Вложенные поверхности: bottom sheet, панели.
-  static const Color surface2 = Color(0xFF121212);
+  static const Color surface2 = Color(0xFF151123);
 
   /// Hover, pressed, скелетоны.
-  static const Color surface3 = Color(0xFF1F1F23);
+  static const Color surface3 = Color(0xFF221C35);
 
   // --- Акцент ---
-  static const Color accent = Color(0xFF9880FF);
+  /// Violet 400: светлее предыдущего #9880FF, на чёрном читается как
+  /// "бархатный" фиолетовый, а не электрический синий.
+  static const Color accent = Color(0xFFA78BFA);
 
   /// Заливка выбранного элемента, слабое свечение (12%).
-  static const Color accentSoft = Color(0x1F9880FF);
+  static const Color accentSoft = Color(0x1FA78BFA);
 
   /// Обводка фокуса (40%).
-  static const Color accentLine = Color(0x669880FF);
+  static const Color accentLine = Color(0x66A78BFA);
 
   // --- Текст ---
-  static const Color textPrimary = Color(0xFFF4F4F5);
-  static const Color textSecondary = Color(0xFFA1A1AA);
-  static const Color textMuted = Color(0xFF71717A);
+  /// Violet 50 — белый с еле заметным холодным подтоном.
+  static const Color textPrimary = Color(0xFFF5F3FF);
 
-  /// Текст и иконки НА акцентной заливке. Белый на [accent] не проходит по
-  /// контрасту (3.06:1), этот цвет даёт 6.87:1.
+  /// Чистый белый для элементов с максимальным контрастом.
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color textSecondary = Color(0xFFB4AEC6);
+  static const Color textMuted = Color(0xFF877E96);
+
+  /// Текст и иконки НА акцентной заливке. Белый на [accent] даёт ~2.3:1 и не
+  /// проходит AA; этот цвет даёт ~7.4:1.
   static const Color onAccent = Color(0xFF0A0612);
 
   // --- Линии ---
-  /// Разделитель: белый с прозрачностью 10%.
-  static const Color divider = Color(0x1FFFFFFF);
+  /// Разделитель: фиолетовый белый с прозрачностью 12%.
+  static const Color divider = Color(0x1FC4B5FD);
 
-  /// Граница контейнера.
-  static const Color border = Color(0xFF1F1F23);
+  /// Граница контейнера: затемнённый фиолетовый, заметнее [divider].
+  static const Color border = Color(0xFF2A2340);
 
   // --- Статусы ---
   static const Color error = Color(0xFFFF6B6B);

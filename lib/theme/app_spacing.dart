@@ -22,6 +22,9 @@ abstract final class AppSpacing {
 
 /// Радиусы. Один экран — один радиус у группы однотипных элементов.
 abstract final class AppRadii {
+  /// Сегменты шкал и мелкие маркеры: 12px уже превращает 12px-сегмент в круг.
+  static const double xs = 4;
+
   /// Чипы, мелкие элементы. 12 — как `radius/sm` в `design_system.json`:
   /// раньше здесь стояло 6, и Figma с кодом расходились.
   static const double sm = 12;
@@ -35,6 +38,7 @@ abstract final class AppRadii {
   /// Pill-кнопки.
   static const double pill = 999;
 
+  static const BorderRadius allXs = BorderRadius.all(Radius.circular(xs));
   static const BorderRadius allSm = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius allMd = BorderRadius.all(Radius.circular(md));
   static const BorderRadius allLg = BorderRadius.all(Radius.circular(lg));

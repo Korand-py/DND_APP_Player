@@ -1,0 +1,7 @@
+{
+    "commentTranslate.targetLanguage": "ru",
+    "codeGraphView.maxDepth": 3,
+    "codeGraphView.hideTests": false,
+    "codeGraphView.includeConstructors": false,
+    "codeGraphView.redactSecrets": true
+}

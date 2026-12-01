@@ -1,6 +1,6 @@
 // Типы кубов
 import 'package:dice_roller/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const List<int> diceTypes = [4, 6, 8, 10, 12, 20, 100];
 

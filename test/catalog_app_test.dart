@@ -1,5 +1,5 @@
 import 'package:dice_roller/catalog/main.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Каталог — отдельное приложение, и оно тоже может падать.

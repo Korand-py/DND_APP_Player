@@ -19,10 +19,9 @@ class ActiveCharacterIdNotifier extends Notifier<int?> {
 }
 
 final NotifierProvider<ActiveCharacterIdNotifier, int?>
-activeCharacterIdProvider =
-    NotifierProvider<ActiveCharacterIdNotifier, int?>(
-      ActiveCharacterIdNotifier.new,
-    );
+activeCharacterIdProvider = NotifierProvider<ActiveCharacterIdNotifier, int?>(
+  ActiveCharacterIdNotifier.new,
+);
 
 /// Персонаж, чьи характеристики показывает главный экран.
 ///

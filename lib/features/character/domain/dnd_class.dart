@@ -1,4 +1,5 @@
 import 'ability.dart';
+import 'mana_progression.dart';
 
 /// Подкласс: название и id. Правил пока не несёт — как [Subrace] у рас.
 ///
@@ -24,6 +25,7 @@ class DndClass {
     required this.hitDie,
     required this.savingThrows,
     this.subclasses = const <Subclass>[],
+    this.manaKind = ManaKind.none,
   });
 
   /// Стабильный id для базы: `fighter`, `wizard`…
@@ -39,6 +41,20 @@ class DndClass {
   final (Ability, Ability) savingThrows;
 
   final List<Subclass> subclasses;
+
+  /// Таблица ячеек заклинаний. У своих классов выбирает игрок при создании.
+  final ManaKind manaKind;
+
+  /// Копия класса с другим набором подклассов: пользовательский подкласс
+  /// попадает в справочник, не изменяя `const`-экземпляр из [DndClasses].
+  DndClass withSubclasses(List<Subclass> values) => DndClass(
+    id: id,
+    label: label,
+    hitDie: hitDie,
+    savingThrows: savingThrows,
+    subclasses: values,
+    manaKind: manaKind,
+  );
 
   bool get hasSubclasses => subclasses.isNotEmpty;
 
@@ -91,7 +107,8 @@ abstract final class DndClasses {
     label: 'Варвар',
     hitDie: 12,
     savingThrows: (Ability.strength, Ability.constitution),
-    subclasses: <Subclass>[],
+    subclasses: <Subclass>[Subclass(id: 'berserker', label: 'Путь берсерка')],
+    manaKind: ManaKind.none,
   );
 
   static const DndClass bard = DndClass(
@@ -99,7 +116,13 @@ abstract final class DndClasses {
     label: 'Бард',
     hitDie: 8,
     savingThrows: (Ability.dexterity, Ability.charisma),
-    subclasses: <Subclass>[],
+    subclasses: <Subclass>[
+      // 'light' сохранён для совместимости со старыми сохранениями; по смыслу
+      // это Коллегия знаний (College of Lore) из SRD 5.1.
+      Subclass(id: 'light', label: 'Коллегия знаний'),
+      Subclass(id: 'College_Valor', label: 'Коллегия доблести'),
+    ],
+    manaKind: ManaKind.fullCaster,
   );
 
   static const DndClass cleric = DndClass(
@@ -108,9 +131,15 @@ abstract final class DndClasses {
     hitDie: 8,
     savingThrows: (Ability.wisdom, Ability.charisma),
     subclasses: <Subclass>[
+      Subclass(id: 'knowledge', label: 'Домен знаний'),
       Subclass(id: 'life', label: 'Домен жизни'),
       Subclass(id: 'light', label: 'Домен света'),
+      Subclass(id: 'nature', label: 'Домен природы'),
+      Subclass(id: 'tempest', label: 'Домен бури'),
+      Subclass(id: 'trickery', label: 'Домен обмана'),
+      Subclass(id: 'war', label: 'Домен войны'),
     ],
+    manaKind: ManaKind.fullCaster,
   );
 
   static const DndClass druid = DndClass(
@@ -118,7 +147,8 @@ abstract final class DndClasses {
     label: 'Друид',
     hitDie: 8,
     savingThrows: (Ability.intelligence, Ability.wisdom),
-    subclasses: <Subclass>[],
+    subclasses: <Subclass>[Subclass(id: 'land', label: 'Круг земли')],
+    manaKind: ManaKind.fullCaster,
   );
 
   static const DndClass fighter = DndClass(
@@ -126,7 +156,12 @@ abstract final class DndClasses {
     label: 'Воин',
     hitDie: 10,
     savingThrows: (Ability.strength, Ability.constitution),
-    subclasses: <Subclass>[],
+    subclasses: <Subclass>[
+      Subclass(id: 'champion', label: 'Чемпион'),
+      Subclass(id: 'battle_master', label: 'Мастер боевых искусств'),
+      Subclass(id: 'eldritch_knight', label: 'Мистический рыцарь'),
+    ],
+    manaKind: ManaKind.none,
   );
 
   static const DndClass monk = DndClass(
@@ -134,7 +169,12 @@ abstract final class DndClasses {
     label: 'Монах',
     hitDie: 8,
     savingThrows: (Ability.strength, Ability.dexterity),
-    subclasses: <Subclass>[],
+    subclasses: <Subclass>[
+      Subclass(id: 'open_hand', label: 'Путь открытой ладони'),
+      Subclass(id: 'shadow', label: 'Путь тени'),
+      Subclass(id: 'four_elements', label: 'Путь четырёх стихий'),
+    ],
+    manaKind: ManaKind.none,
   );
 
   static const DndClass paladin = DndClass(
@@ -142,7 +182,12 @@ abstract final class DndClasses {
     label: 'Паладин',
     hitDie: 10,
     savingThrows: (Ability.wisdom, Ability.charisma),
-    subclasses: <Subclass>[],
+    subclasses: <Subclass>[
+      Subclass(id: 'devotion', label: 'Клятва преданности'),
+      Subclass(id: 'ancients', label: 'Клятва древних'),
+      Subclass(id: 'vengeance', label: 'Клятва мести'),
+    ],
+    manaKind: ManaKind.halfCaster,
   );
 
   static const DndClass ranger = DndClass(
@@ -150,7 +195,11 @@ abstract final class DndClasses {
     label: 'Следопыт',
     hitDie: 10,
     savingThrows: (Ability.strength, Ability.dexterity),
-    subclasses: <Subclass>[],
+    subclasses: <Subclass>[
+      Subclass(id: 'hunter', label: 'Охотник'),
+      Subclass(id: 'beast_master', label: 'Повелитель зверей'),
+    ],
+    manaKind: ManaKind.halfCaster,
   );
 
   static const DndClass rogue = DndClass(
@@ -158,7 +207,12 @@ abstract final class DndClasses {
     label: 'Плут',
     hitDie: 8,
     savingThrows: (Ability.dexterity, Ability.intelligence),
-    subclasses: <Subclass>[],
+    subclasses: <Subclass>[
+      Subclass(id: 'thief', label: 'Вор'),
+      Subclass(id: 'assassin', label: 'Убийца'),
+      Subclass(id: 'arcane_trickster', label: 'Мистический ловкач'),
+    ],
+    manaKind: ManaKind.none,
   );
 
   static const DndClass sorcerer = DndClass(
@@ -166,7 +220,11 @@ abstract final class DndClasses {
     label: 'Чародей',
     hitDie: 6,
     savingThrows: (Ability.constitution, Ability.charisma),
-    subclasses: <Subclass>[],
+    subclasses: <Subclass>[
+      Subclass(id: 'draconic', label: 'Наследие драконьей крови'),
+      Subclass(id: 'wild_magic', label: 'Дикая магия'),
+    ],
+    manaKind: ManaKind.fullCaster,
   );
 
   static const DndClass warlock = DndClass(
@@ -174,7 +232,12 @@ abstract final class DndClasses {
     label: 'Колдун',
     hitDie: 8,
     savingThrows: (Ability.wisdom, Ability.charisma),
-    subclasses: <Subclass>[Subclass(id: 'fiend', label: 'Пакт с демоном')],
+    subclasses: <Subclass>[
+      Subclass(id: 'archfey', label: 'Архифея'),
+      Subclass(id: 'fiend', label: 'Исчадие'),
+      Subclass(id: 'great_old_one', label: 'Великий Древний'),
+    ],
+    manaKind: ManaKind.pact,
   );
 
   static const DndClass wizard = DndClass(
@@ -182,7 +245,17 @@ abstract final class DndClasses {
     label: 'Волшебник',
     hitDie: 6,
     savingThrows: (Ability.intelligence, Ability.wisdom),
-    subclasses: <Subclass>[Subclass(id: 'evocation', label: 'Эвокация')],
+    subclasses: <Subclass>[
+      Subclass(id: 'abjuration', label: 'Ограждение'),
+      Subclass(id: 'conjuration', label: 'Вызов'),
+      Subclass(id: 'divination', label: 'Прорицание'),
+      Subclass(id: 'enchantment', label: 'Очарование'),
+      Subclass(id: 'evocation', label: 'Воплощение'),
+      Subclass(id: 'illusion', label: 'Иллюзия'),
+      Subclass(id: 'necromancy', label: 'Некромантия'),
+      Subclass(id: 'transmutation', label: 'Преобразование'),
+    ],
+    manaKind: ManaKind.fullCaster,
   );
 
   static const List<DndClass> all = <DndClass>[

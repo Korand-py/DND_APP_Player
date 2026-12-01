@@ -1,7 +1,7 @@
 import 'package:dice_roller/lab/result_card.dart';
 import 'package:dice_roller/lab/result_hero.dart';
 import 'package:dice_roller/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Вариант из лаборатории проходит ту же планку, что и продовый виджет:

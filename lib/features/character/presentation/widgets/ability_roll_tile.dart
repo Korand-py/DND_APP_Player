@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_spacing.dart';
@@ -17,11 +17,15 @@ class AbilityRollTile extends StatelessWidget {
     required this.ability,
     required this.roll,
     required this.modifier,
+    this.showDice = true,
   });
 
   final Ability ability;
   final AbilityRoll roll;
   final int modifier;
+
+  /// При редактировании исходные кости неизвестны — показываем только итог.
+  final bool showDice;
 
   @override
   Widget build(BuildContext context) {
@@ -62,15 +66,17 @@ class AbilityRollTile extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text('${roll.total}', style: AppTypography.headlineMedium),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              roll.dice.join(' · '),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textMuted,
+            if (showDice) ...<Widget>[
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                roll.dice.join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.textMuted,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

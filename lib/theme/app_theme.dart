@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 import 'app_spacing.dart';
@@ -67,6 +67,7 @@ ThemeData buildAppTheme() {
     ),
     cardTheme: CardThemeData(
       color: AppColors.surface1,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
@@ -96,7 +97,7 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.surface2,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
-      dragHandleColor: AppColors.surface3,
+      dragHandleColor: AppColors.border,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
       ),

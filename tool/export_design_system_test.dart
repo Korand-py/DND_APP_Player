@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:dice_roller/theme/app_colors.dart';
 import 'package:dice_roller/theme/app_spacing.dart';
 import 'package:dice_roller/theme/app_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'kit_spec.dart';

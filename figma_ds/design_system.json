@@ -10,57 +10,57 @@
     },
     {
       "name": "surface1",
-      "hex": "#09090B",
+      "hex": "#0C0A14",
       "alpha": 1.0,
-      "argb": "FF09090B"
+      "argb": "FF0C0A14"
     },
     {
       "name": "surface2",
-      "hex": "#121212",
+      "hex": "#151123",
       "alpha": 1.0,
-      "argb": "FF121212"
+      "argb": "FF151123"
     },
     {
       "name": "surface3",
-      "hex": "#1F1F23",
+      "hex": "#221C35",
       "alpha": 1.0,
-      "argb": "FF1F1F23"
+      "argb": "FF221C35"
     },
     {
       "name": "accent",
-      "hex": "#9880FF",
+      "hex": "#A78BFA",
       "alpha": 1.0,
-      "argb": "FF9880FF"
+      "argb": "FFA78BFA"
     },
     {
       "name": "accentSoft",
-      "hex": "#9880FF",
+      "hex": "#A78BFA",
       "alpha": 0.1216,
-      "argb": "1F9880FF"
+      "argb": "1FA78BFA"
     },
     {
       "name": "accentLine",
-      "hex": "#9880FF",
+      "hex": "#A78BFA",
       "alpha": 0.4,
-      "argb": "669880FF"
+      "argb": "66A78BFA"
     },
     {
       "name": "textPrimary",
-      "hex": "#F4F4F5",
+      "hex": "#F5F3FF",
       "alpha": 1.0,
-      "argb": "FFF4F4F5"
+      "argb": "FFF5F3FF"
     },
     {
       "name": "textSecondary",
-      "hex": "#A1A1AA",
+      "hex": "#B4AEC6",
       "alpha": 1.0,
-      "argb": "FFA1A1AA"
+      "argb": "FFB4AEC6"
     },
     {
       "name": "textMuted",
-      "hex": "#71717A",
+      "hex": "#877E96",
       "alpha": 1.0,
-      "argb": "FF71717A"
+      "argb": "FF877E96"
     },
     {
       "name": "onAccent",
@@ -70,15 +70,15 @@
     },
     {
       "name": "divider",
-      "hex": "#FFFFFF",
+      "hex": "#C4B5FD",
       "alpha": 0.1216,
-      "argb": "1FFFFFFF"
+      "argb": "1FC4B5FD"
     },
     {
       "name": "border",
-      "hex": "#1F1F23",
+      "hex": "#2A2340",
       "alpha": 1.0,
-      "argb": "FF1F1F23"
+      "argb": "FF2A2340"
     },
     {
       "name": "error",

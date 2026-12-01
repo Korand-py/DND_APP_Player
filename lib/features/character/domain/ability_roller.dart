@@ -27,6 +27,18 @@ class AbilityRolls {
 
   final Map<Ability, AbilityRoll> byAbility;
 
+  /// Восстановление черновика из сохранённого персонажа: исходные кости в базе
+  /// не хранятся, поэтому плитка показывает итог без «броска».
+  factory AbilityRolls.fromScores(AbilityScores scores) {
+    return AbilityRolls(<Ability, AbilityRoll>{
+      for (final Ability ability in Ability.values)
+        ability: AbilityRoll(
+          dice: <int>[scores[ability]],
+          total: scores[ability],
+        ),
+    });
+  }
+
   AbilityRoll operator [](Ability ability) => byAbility[ability]!;
 
   /// Голые значения без расовых бонусов: бонусы применяет [CharacterDraft],

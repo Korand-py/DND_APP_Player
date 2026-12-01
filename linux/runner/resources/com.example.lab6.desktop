@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=D&D Dice
+Comment=Офлайн-приложение для D&D по SRD
+Exec=lab6
+Icon=com.example.lab6
+Categories=Game;RolePlaying;
+Terminal=false
+StartupWMClass=com.example.lab6
